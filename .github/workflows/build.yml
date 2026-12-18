@@ -91,7 +91,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: immortalwrt-rax3000m-nand
+          name: immortalwrt-rax3000m-nand-ubootmod
           path: output/
           retention-days: 30
 

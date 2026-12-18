@@ -5,11 +5,11 @@
 set -e
 
 # ===== 1. 设备 + 包 =====
-# cmcc_rax3000m = OpenWrt U-Boot layout（24.10/25.12 使用的统一布局，NAND 同样适用）
+# cmcc_rax3000m-nand-ubootmod = RAX3000M NAND（custom U-Boot layout），生成 .bin
 cat > .config <<'EOF'
 CONFIG_TARGET_mediatek=y
 CONFIG_TARGET_mediatek_filogic=y
-CONFIG_TARGET_mediatek_filogic_DEVICE_cmcc_rax3000m=y
+CONFIG_TARGET_mediatek_filogic_DEVICE_cmcc_rax3000m-nand-ubootmod=y
 
 # 无线驱动（目标默认已带，显式写出以防被 package 配置覆盖）
 CONFIG_PACKAGE_kmod-mt7915e=y
@@ -44,6 +44,11 @@ EOF
 make defconfig
 
 # ===== 2. 校验关键包都被真正选中（避免依赖变化导致漏包） =====
+grep -q '^CONFIG_TARGET_mediatek_filogic_DEVICE_cmcc_rax3000m-nand-ubootmod=y' .config || {
+  echo "ERROR: device cmcc_rax3000m-nand-ubootmod is not selected"
+  exit 1
+}
+
 check_pkg() {
   grep -q "^CONFIG_PACKAGE_${1}=y" .config || {
     echo "ERROR: package '${1}' is not enabled in .config"
