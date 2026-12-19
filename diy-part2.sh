@@ -1,7 +1,7 @@
 #!/bin/bash
 # diy-part2.sh — feeds / TurboACC 准备完成后执行
 # 在 ImmortalWrt 23.05 默认配置基础上增加：
-#   UPnP、Nikki、Alist、ttyd、TurboACC
+#   UPnP、Nikki、ttyd、TurboACC
 set -e
 
 # ===== 1. 设备 + 包 =====
@@ -22,10 +22,6 @@ CONFIG_PACKAGE_miniupnpd-nftables=y
 # ttyd
 CONFIG_PACKAGE_luci-app-ttyd=y
 CONFIG_PACKAGE_ttyd=y
-
-# Alist（ImmortalWrt 23.05 自带 alist 3.35.0 + luci-app-alist）
-CONFIG_PACKAGE_luci-app-alist=y
-CONFIG_PACKAGE_alist=y
 
 # Nikki（v1.25.1，Mihomo 内核由包自身编译）
 CONFIG_PACKAGE_luci-app-nikki=y
@@ -59,10 +55,18 @@ check_pkg() {
 check_pkg luci-app-upnp
 check_pkg miniupnpd-nftables
 check_pkg luci-app-ttyd
-check_pkg luci-app-alist
-check_pkg alist
 check_pkg luci-app-nikki
 check_pkg nikki
 check_pkg luci-app-turboacc
 check_pkg kmod-mt7915e
 check_pkg wpad-openssl
+
+# ===== 3. 预置 Nikki 的 GeoSite 数据 =====
+# Mihomo 只识别工作目录下的 GeoSite.dat，所以把 geosite-lite.dat 存成 GeoSite.dat。
+# Nikki 启动 mihomo 时使用 -d /etc/nikki/run，这里最终会进入
+# /etc/nikki/run/GeoSite.dat，开机后无需联网下载即可使用 geosite 规则。
+GEO_SITE_URL="https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite-lite.dat"
+GEO_SITE_SHA256="b8c5706889a8ad4a48662e84b14a4d35abf0b10de47c85c94febfad841150af5"
+mkdir -p files/etc/nikki/run
+curl -fsSL --retry 3 --retry-delay 3 "$GEO_SITE_URL" -o files/etc/nikki/run/GeoSite.dat
+echo "${GEO_SITE_SHA256}  files/etc/nikki/run/GeoSite.dat" | sha256sum -c -
